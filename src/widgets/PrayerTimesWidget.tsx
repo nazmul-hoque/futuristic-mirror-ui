@@ -7,7 +7,6 @@ import {
   Sun, 
   Moon, 
   Star,
-  MapPin,
   Sunrise,
   Sunset,
   Zap,
@@ -35,18 +34,12 @@ interface PrayerTimesWidgetProps {
   };
 }
 
-const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ currentTime, userLocation }) => {
-  const [time, setTime] = useState(new Date());
+const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ userLocation }) => {
   const [mounted, setMounted] = useState(false);
   const [qiblaDirection, setQiblaDirection] = useState<number>(0);
 
   useEffect(() => {
     setMounted(true);
-    const timer = setInterval(() => {
-      setTime(new Date());
-    }, 1000);
-
-    return () => clearInterval(timer);
   }, []);
 
   // Calculate Qibla direction based on user location
@@ -152,7 +145,9 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ currentTime, user
     const now = new Date();
     const [hours, minutes] = nextPrayer.time.split(':').map(Number);
     const nextPrayerTime = new Date();
-    nextPrayerTime.setHours(hours, minutes, 0, 0);
+    if (hours !== undefined && minutes !== undefined) {
+      nextPrayerTime.setHours(hours, minutes, 0, 0);
+    }
 
     // If prayer time has passed today, it's tomorrow
     if (nextPrayerTime <= now) {
@@ -172,7 +167,6 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ currentTime, user
   // Get Islamic date (simplified - would use proper Hijri calendar calculation)
   const getIslamicDate = () => {
     // This is a simplified calculation - in real app would use proper Hijri calendar library
-    const gregorianDate = new Date();
     const islamicYear = 1446; // Current approximate year
     const islamicMonths = [
       'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
@@ -272,16 +266,16 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ currentTime, user
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <nextPrayer.icon className="text-emerald-300 filter drop-shadow-lg" size={40} />
+                  {nextPrayer && <nextPrayer.icon className="text-emerald-300 filter drop-shadow-lg" size={40} />}
                   <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-white">{nextPrayer.name}</h3>
-                  <p className="text-emerald-200 text-xl font-arabic">{nextPrayer.arabicName}</p>
+                  <h3 className="text-2xl font-bold text-white">{nextPrayer?.name || 'No Prayer'}</h3>
+                  <p className="text-emerald-200 text-xl font-arabic">{nextPrayer?.arabicName || ''}</p>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-3xl font-mono font-bold text-white">{nextPrayer.time}</div>
+                <div className="text-3xl font-mono font-bold text-white">{nextPrayer?.time || 'N/A'}</div>
                 <div className="text-emerald-300 font-bold">
                   {getTimeUntilNextPrayer()} remaining
                 </div>
@@ -292,7 +286,7 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ currentTime, user
 
         {/* All Prayer Times Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {prayerTimes.map((prayer, index) => {
+          {prayerTimes.map((prayer) => {
             const PrayerIcon = prayer.icon;
             
             return (

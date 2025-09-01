@@ -6,8 +6,7 @@ import {
   getQuoteOfTheDay, 
   getRandomAffirmation, 
   getAffirmationCategory,
-  QuoteCategory,
-  QUOTE_CATEGORIES 
+  QuoteCategory
 } from '../services/quotes';
 
 interface UseQuotesReturn {
@@ -107,12 +106,17 @@ export const useQuotes = (options: UseQuotesOptions = {}): UseQuotesReturn => {
     }
     
     const nextIndex = (quoteIndex + 1) % availableQuotes.length;
-    setQuoteIndex(nextIndex);
-    setCurrentQuote(availableQuotes[nextIndex]);
+    const nextQuoteData = availableQuotes[nextIndex];
     
-    // Update affirmation
-    const affirmationCategory = getAffirmationCategory(availableQuotes[nextIndex].category);
-    setCurrentAffirmation(getRandomAffirmation(affirmationCategory));
+    // Check if the quote exists before setting it
+    if (nextQuoteData) {
+      setQuoteIndex(nextIndex);
+      setCurrentQuote(nextQuoteData);
+      
+      // Update affirmation
+      const affirmationCategory = getAffirmationCategory(nextQuoteData.category);
+      setCurrentAffirmation(getRandomAffirmation(affirmationCategory));
+    }
   }, [availableQuotes, quoteIndex, useQuoteOfTheDay, currentCategory]);
 
   /**

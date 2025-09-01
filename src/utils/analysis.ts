@@ -96,18 +96,18 @@ export const analyzeOutfitAndMood = (): { outfitAnalysis: OutfitAnalysis; moodAn
   const confidence = Math.min(99, 75 + Math.floor(Math.sin(minute / 10) * 10) + 10);
 
   const outfitAnalysis: OutfitAnalysis = {
-    dominant_color: dominantColorPool[colorIndex],
-    style_type: stylePool[styleIndex],
-    fit: fits[fitIndex],
-    recommendations: recommendationPool[recommendationIndex],
+    dominant_color: dominantColorPool[colorIndex] || 'Unknown',
+    style_type: stylePool[styleIndex] || 'Casual',
+    fit: fits[fitIndex] || 'Unknown',
+    recommendations: recommendationPool[recommendationIndex] || ['No recommendations available'],
     confidence: confidence
   };
 
   const moodAnalysis: MoodAnalysis = {
-    current_mood: moodPool[moodIndex],
-    energy_level: energyPool[energyIndex],
-    recommendations: moodRecommendationPool[moodRecommendationIndex],
-    emoji: emojiPool[emojiIndex]
+    current_mood: moodPool[moodIndex] || 'Neutral',
+    energy_level: energyPool[energyIndex] || 'Moderate',
+    recommendations: moodRecommendationPool[moodRecommendationIndex] || ['Take a moment to breathe'],
+    emoji: emojiPool[emojiIndex] || '😊'
   };
 
   return { outfitAnalysis, moodAnalysis };

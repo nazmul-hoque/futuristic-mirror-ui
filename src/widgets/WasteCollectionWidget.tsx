@@ -23,7 +23,7 @@ interface CollectionItem {
   isToday: boolean;
   isTomorrow: boolean;
   isPassed: boolean;
-  dayName: string;
+  dayName: string | undefined;
   description: string;
 }
 
@@ -37,7 +37,6 @@ interface WasteCollectionWidgetProps {
 }
 
 const WasteCollectionWidget: React.FC<WasteCollectionWidgetProps> = ({ 
-  currentTime, 
   userLocation 
 }) => {
   const [time, setTime] = useState(new Date());
@@ -59,7 +58,7 @@ const WasteCollectionWidget: React.FC<WasteCollectionWidgetProps> = ({
       // In a real app, this would API call to city services
       const zones = ['Zone A', 'Zone B', 'Zone C', 'Zone D'];
       const cityHash = userLocation.city.length % zones.length;
-      setCollectionZone(zones[cityHash]);
+      setCollectionZone(zones[cityHash] || 'Zone A');
     }
   }, [userLocation]);
 
@@ -282,7 +281,7 @@ const WasteCollectionWidget: React.FC<WasteCollectionWidgetProps> = ({
 
         {/* Full Collection Schedule */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {collectionSchedule.map((collection, index) => {
+          {collectionSchedule.map((collection) => {
             const CollectionIcon = collection.icon;
             
             return (

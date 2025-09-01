@@ -243,11 +243,21 @@ export const getQuotes = async (category?: QuoteCategory): Promise<QuoteData[]> 
  */
 export const getRandomQuote = (quotes: QuoteData[]): QuoteData => {
   if (quotes.length === 0) {
-    return FALLBACK_QUOTES[0];
+    return FALLBACK_QUOTES[0] || {
+      id: 'fallback',
+      text: 'No quotes available',
+      author: 'System',
+      category: 'general'
+    };
   }
   
   const randomIndex = Math.floor(Math.random() * quotes.length);
-  return quotes[randomIndex];
+  return quotes[randomIndex] || FALLBACK_QUOTES[0] || {
+    id: 'fallback',
+    text: 'No quotes available',
+    author: 'System',
+    category: 'general'
+  };
 };
 
 /**
@@ -256,7 +266,7 @@ export const getRandomQuote = (quotes: QuoteData[]): QuoteData => {
 export const getRandomAffirmation = (category: keyof typeof AFFIRMATIONS = 'motivation'): string => {
   const affirmations = AFFIRMATIONS[category] || AFFIRMATIONS.motivation;
   const randomIndex = Math.floor(Math.random() * affirmations.length);
-  return affirmations[randomIndex];
+  return affirmations[randomIndex] || 'Stay positive and keep moving forward';
 };
 
 /**
@@ -283,7 +293,12 @@ export const getAffirmationCategory = (quoteCategory: string): keyof typeof AFFI
  */
 export const getQuoteOfTheDay = (quotes: QuoteData[]): QuoteData => {
   if (quotes.length === 0) {
-    return FALLBACK_QUOTES[0];
+    return FALLBACK_QUOTES[0] || {
+      id: 'fallback',
+      text: 'No quotes available',
+      author: 'System',
+      category: 'general'
+    };
   }
   
   // Use current date as seed for consistent daily quote
@@ -291,5 +306,10 @@ export const getQuoteOfTheDay = (quotes: QuoteData[]): QuoteData => {
   const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 86400000);
   const index = dayOfYear % quotes.length;
   
-  return quotes[index];
+  return quotes[index] || FALLBACK_QUOTES[0] || {
+    id: 'fallback',
+    text: 'No quotes available',
+    author: 'System',
+    category: 'general'
+  };
 };

@@ -243,7 +243,7 @@ const SecurityCameraWidget: React.FC<SecurityCameraWidgetProps> = ({ className }
       // Simulate random status updates
       setCameras(prev => prev.map(cam => ({
         ...cam,
-        lastMotionTime: Math.random() > 0.95 ? new Date() : cam.lastMotionTime
+        lastMotionTime: Math.random() > 0.95 ? new Date() : (cam.lastMotionTime || new Date())
       })));
     }, 30000); // Every 30 seconds
 

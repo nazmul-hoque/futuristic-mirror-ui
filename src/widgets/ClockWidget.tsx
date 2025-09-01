@@ -6,7 +6,7 @@ interface ClockWidgetProps {
   currentTime: string;
 }
 
-const ClockWidget: React.FC<ClockWidgetProps> = ({ currentTime }) => {
+const ClockWidget: React.FC<ClockWidgetProps> = () => {
   const [time, setTime] = useState(new Date());
   const [mounted, setMounted] = useState(false);
 
@@ -67,7 +67,6 @@ const ClockWidget: React.FC<ClockWidgetProps> = ({ currentTime }) => {
   };
 
   const timeInfo = getTimeOfDayInfo();
-  const TimeIcon = timeInfo.icon;
 
   return (
     <Card className="bg-gradient-to-br from-slate-900/20 to-gray-900/20 border-gray-500/30 backdrop-blur-2xl animate-slide-up overflow-hidden relative shadow-2xl shadow-indigo-500/10 hover:shadow-indigo-500/20 transition-all duration-700">

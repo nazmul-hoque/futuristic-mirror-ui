@@ -40,18 +40,12 @@ interface TransportationWidgetProps {
   currentTime?: string;
 }
 
-const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime }) => {
-  const [currentTime_, setCurrentTime] = useState(new Date());
+const TransportationWidget: React.FC<TransportationWidgetProps> = () => {
   const [selectedRoute, setSelectedRoute] = useState<string>('work-home');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000); // Update every minute
-
-    return () => clearInterval(timer);
   }, []);
 
   // Sample route data - in real app this would come from APIs like Google Maps, transit APIs
@@ -178,11 +172,13 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
     const now = new Date();
     const departure = new Date();
     const [time, period] = nextDeparture.split(' ');
-    const [hours, minutes] = time.split(':').map(Number);
+    const [hours, minutes] = time?.split(':').map(Number) || [0, 0];
     
-    departure.setHours(period === 'PM' && hours !== 12 ? hours + 12 : hours);
-    departure.setMinutes(minutes);
-    departure.setSeconds(0);
+    if (hours !== undefined && minutes !== undefined) {
+      departure.setHours(period === 'PM' && hours !== 12 ? hours + 12 : hours);
+      departure.setMinutes(minutes);
+      departure.setSeconds(0);
+    }
     
     const diffMs = departure.getTime() - now.getTime();
     const diffMins = Math.floor(diffMs / (1000 * 60));
@@ -203,9 +199,9 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
     );
   }
 
-  const departureStatus = currentRoute.nextDeparture ? getDepartureStatus(currentRoute.nextDeparture) : null;
-  const TransportIcon = getTransportIcon(currentRoute.mode);
-  const RouteIcon = currentRoute.icon;
+  const departureStatus = currentRoute?.nextDeparture ? getDepartureStatus(currentRoute.nextDeparture) : null;
+  const TransportIcon = getTransportIcon(currentRoute?.mode || 'car');
+  const RouteIcon = currentRoute?.icon || Car;
 
   return (
     <Card className="bg-gradient-to-br from-slate-900/20 to-gray-900/20 border-gray-500/30 backdrop-blur-2xl animate-slide-up overflow-hidden relative shadow-2xl shadow-indigo-500/10 hover:shadow-indigo-500/20 transition-all duration-700">
@@ -310,11 +306,11 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-white">{currentRoute.name}</h3>
-                  <p className="text-indigo-200 capitalize">{currentRoute.category} • {currentRoute.mode.toUpperCase()}</p>
+                  <h3 className="text-2xl font-bold text-white">{currentRoute?.name || 'No Route Selected'}</h3>
+                  <p className="text-indigo-200 capitalize">{currentRoute?.category} • {currentRoute?.mode?.toUpperCase()}</p>
                 </div>
               </div>
-              {currentRoute.isActive && (
+              {currentRoute?.isActive && (
                 <div className="flex items-center gap-2 px-3 py-1 bg-green-500/20 border border-green-400/30 rounded-full">
                   <CheckCircle className="text-green-400" size={16} />
                   <span className="text-green-300 text-sm font-bold">Active</span>
@@ -333,11 +329,11 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-400 text-sm">Distance:</span>
-                    <span className="text-blue-300 font-mono">{currentRoute.distance}</span>
+                    <span className="text-blue-300 font-mono">{currentRoute?.distance || 'N/A'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-400 text-sm">Duration:</span>
-                    <span className="text-blue-300 font-mono">{currentRoute.duration}</span>
+                    <span className="text-blue-300 font-mono">{currentRoute?.duration || 'N/A'}</span>
                   </div>
                 </div>
               </div>
@@ -345,12 +341,12 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
               {/* Traffic Status */}
               <div className="bg-gray-700/30 rounded-2xl p-4 border border-gray-600/30">
                 <div className="flex items-center gap-3 mb-3">
-                  <AlertTriangle className={getTrafficColor(currentRoute.traffic)} size={20} />
+                  <AlertTriangle className={getTrafficColor(currentRoute?.traffic || 'low')} size={20} />
                   <span className="text-white font-bold">Traffic</span>
                 </div>
                 <div className="text-center">
-                  <div className={`${getTrafficColor(currentRoute.traffic)} font-bold text-lg`}>
-                    {getTrafficStatus(currentRoute.traffic)}
+                  <div className={`${getTrafficColor(currentRoute?.traffic || 'low')} font-bold text-lg`}>
+                    {getTrafficStatus(currentRoute?.traffic || 'low')}
                   </div>
                   <div className="text-gray-400 text-sm mt-1">
                     Live updates
@@ -367,7 +363,7 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
                 {departureStatus ? (
                   <div className="text-center">
                     <div className="text-white font-mono text-lg">
-                      {currentRoute.nextDeparture}
+                      {currentRoute?.nextDeparture || 'N/A'}
                     </div>
                     <div className={`${departureStatus.color} font-bold text-sm`}>
                       {departureStatus.text}
@@ -392,7 +388,7 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
                 <div className="flex flex-col items-center">
                   <div className="w-4 h-4 bg-green-400 rounded-full animate-pulse mb-2"></div>
                   <div className="text-green-300 font-bold text-sm text-center">
-                    {currentRoute.from}
+                    {currentRoute?.from || 'N/A'}
                   </div>
                 </div>
 
@@ -414,7 +410,7 @@ const TransportationWidget: React.FC<TransportationWidgetProps> = ({ currentTime
                 <div className="flex flex-col items-center">
                   <div className="w-4 h-4 bg-red-400 rounded-full mb-2"></div>
                   <div className="text-red-300 font-bold text-sm text-center">
-                    {currentRoute.to}
+                    {currentRoute?.to || 'N/A'}
                   </div>
                 </div>
               </div>

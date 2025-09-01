@@ -279,26 +279,26 @@ const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({ onBack }) => {
         </div>
       )}
       <div className="mb-6">
-        {voiceNotes.length > 0 && (
+        {voiceNotes.length > 0 && voiceNotes[0] && (
           <div className="bg-white/10 p-4 rounded-lg mb-4">
             <div className="flex items-center gap-3 mb-2">
               <button
-                onClick={() => playVoiceNote(voiceNotes[0].id)}
+                onClick={() => voiceNotes[0] && playVoiceNote(voiceNotes[0].id)}
                 className="text-teal-400 hover:text-teal-300 transition-colors p-2 bg-white/10 rounded-full"
               >
-                {currentPlayingNoteId === voiceNotes[0].id ? (
+                {currentPlayingNoteId === voiceNotes[0]?.id ? (
                   <Square size={16} />
                 ) : (
                   <Play size={16} />
                 )}
               </button>
               <span className="text-white font-medium">Last Note</span>
-              <span className="text-teal-200 text-sm ml-auto">{voiceNotes[0].timestamp}</span>
+              <span className="text-teal-200 text-sm ml-auto">{voiceNotes[0]?.timestamp}</span>
             </div>
             <p className="text-teal-100">
-              "{voiceNotes[0].text}"
+              "{voiceNotes[0]?.text}"
             </p>
-            {voiceNotes[0].audio && (
+            {voiceNotes[0]?.audio && (
               <audio
                 id={`audio-${voiceNotes[0].id}`}
                 src={voiceNotes[0].audio}

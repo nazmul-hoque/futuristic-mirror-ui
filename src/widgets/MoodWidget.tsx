@@ -1,8 +1,14 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import React, { useState, useEffect } from 'react';
+import { Heart, Music, Camera, Play, Pause } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Heart, Music, Camera } from 'lucide-react';
-import { MoodAnalysis } from '../types';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+
+interface MoodAnalysis {
+  current_mood: string;
+  energy_level: string;
+  recommendations: string[];
+  emoji: string;
+}
 
 interface MoodWidgetProps {
   moodAnalysis: MoodAnalysis;
@@ -10,12 +16,12 @@ interface MoodWidgetProps {
   isDemoMode: boolean;
   currentTrack: string;
   cameraActive: boolean;
+  audioRef: React.RefObject<HTMLAudioElement | null>;
+  gainNodeRef: React.RefObject<GainNode | null>;
+  audioContextRef: React.RefObject<AudioContext | null>;
   onToggleMusic: () => void;
-  onTrackSelect: (trackKey: string) => void;
+  onTrackSelect: (track: string) => void;
   onStartCamera: () => void;
-  audioRef: React.MutableRefObject<HTMLAudioElement | null>;
-  gainNodeRef: React.MutableRefObject<GainNode | null>;
-  audioContextRef: React.MutableRefObject<AudioContext | null>;
 }
 
 const MoodWidget: React.FC<MoodWidgetProps> = ({
@@ -24,140 +30,235 @@ const MoodWidget: React.FC<MoodWidgetProps> = ({
   isDemoMode,
   currentTrack,
   cameraActive,
+  audioRef,
   onToggleMusic,
   onTrackSelect,
   onStartCamera,
-  audioRef,
-  gainNodeRef,
-  audioContextRef
 }) => {
-  const musicTracks = {
-    calm: '/audio/calm.mp3',
-    happy: '/audio/happy.mp3',
-    sad: '/audio/sad.mp3',
-    angry: '/audio/angry.mp3',
-    relaxed: '/audio/relaxed.mp3'
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (date: Date) => {
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
   };
 
+  const getGreeting = () => {
+    const hour = currentTime.getHours();
+    if (hour < 12) return 'Good morning!';
+    if (hour < 18) return 'Good afternoon!';
+    return 'Good evening!';
+  };
+
+  const getMoodColor = (mood: string) => {
+    switch (mood.toLowerCase()) {
+      case 'happy':
+      case 'excited':
+      case 'joyful':
+        return 'text-yellow-400';
+      case 'calm':
+      case 'peaceful':
+      case 'serene':
+        return 'text-blue-400';
+      case 'energetic':
+      case 'motivated':
+      case 'focused':
+        return 'text-green-400';
+      case 'melancholy':
+      case 'reflective':
+        return 'text-purple-400';
+      default:
+        return 'text-gray-400';
+    }
+  };
+
+  const getEnergyColor = (energy: string) => {
+    switch (energy.toLowerCase()) {
+      case 'high':
+      case 'very high':
+        return 'text-red-400';
+      case 'moderate':
+      case 'medium':
+        return 'text-yellow-400';
+      case 'low':
+      case 'very low':
+        return 'text-blue-400';
+      default:
+        return 'text-gray-400';
+    }
+  };
+
+  const musicTracks = [
+    { key: 'calm', name: 'Calm & Relaxing', icon: '🌊' },
+    { key: 'happy', name: 'Happy & Uplifting', icon: '☀️' },
+    { key: 'energetic', name: 'Energetic & Motivating', icon: '⚡' },
+    { key: 'focused', name: 'Focused & Productive', icon: '🎯' },
+    { key: 'melancholy', name: 'Melancholy & Reflective', icon: '🌙' },
+  ];
+
   return (
-    <Card className="bg-gradient-to-br from-pink-900/20 to-purple-900/20 border-pink-500/30 backdrop-blur-md animate-slide-up">
-      <CardHeader>
-        <CardTitle className="text-3xl font-bold text-white flex items-center gap-3">
-          <Heart className="text-pink-400 animate-pulse" size={36} />
-          Mood Check-in
-          {isPlayingMusic && (
-            <span className="ml-auto flex items-center text-sm text-pink-300">
-              <Music className="text-pink-400 animate-pulse mr-1" size={16} />
-              Music Playing
-            </span>
-          )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-center">
-        <div className="mb-6">
-          <p className="text-xl text-pink-200 mb-4">Current Mood: {moodAnalysis.emoji} {moodAnalysis.current_mood}</p>
-          <p className="text-md text-pink-200 mb-4">Energy Level: {moodAnalysis.energy_level}</p>
-          <div className="flex justify-center gap-4 mb-6">
-            {['😊', '😌', '😐', '😔', '😴'].map((emoji, index) => (
-              <button
-                key={index}
-                className={`text-4xl p-3 rounded-full transition-all hover:scale-110 ${
-                  emoji === moodAnalysis.emoji ? 'bg-white/30' : 'bg-white/10 hover:bg-white/20'
-                }`}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-900 via-purple-900 to-indigo-900 text-white p-6">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold mb-2">{getGreeting()}</h1>
+          <p className="text-xl text-pink-200 mb-1">{formatTime(currentTime)}</p>
+          <div className="text-lg text-pink-300">How are you feeling today?</div>
         </div>
-        <div className="bg-white/10 p-4 rounded-lg mb-4">
-          <p className="text-white mb-3">Recommendations:</p>
-          <ul className="text-left mb-4 text-pink-200">
-            {moodAnalysis.recommendations.map((rec, index) => (
-              <li key={index} className="mb-1">• {rec}</li>
-            ))}
-          </ul>
-          <Button 
-            onClick={onToggleMusic}
-            className={`${isPlayingMusic ? 'bg-pink-700' : 'bg-pink-500'} hover:bg-pink-600 text-white mb-2`}
-          >
-            <Music className="mr-2" size={16} />
-            {isPlayingMusic ? 'Pause Music' : 'Play Calming Music'}
-          </Button>
-          
-          {isPlayingMusic && (
-            <div className="mt-3 space-y-3">
-              <div>
-                <label className="block text-sm text-pink-200 mb-1">Volume</label>
-                <input 
-                  type="range" 
-                  min="0" 
-                  max="1" 
-                  step="0.1" 
-                  defaultValue="0.5"
-                  className="w-full"
-                  onChange={(e) => {
-                    const volume = parseFloat(e.target.value);
-                    if (isDemoMode && gainNodeRef.current && audioContextRef.current && audioContextRef.current.state !== 'closed') {
-                      // Control Web Audio API volume
-                      gainNodeRef.current.gain.setValueAtTime(volume * 0.1, audioContextRef.current.currentTime);
-                    } else if (audioRef.current) {
-                      // Control HTML5 audio volume
-                      audioRef.current.volume = volume;
-                    }
-                  }}
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm text-pink-200 mb-1">Select Mood</label>
-                <div className="grid grid-cols-5 gap-1">
-                  {Object.keys(musicTracks).map(trackKey => (
-                    <button
-                      key={trackKey}
-                      onClick={() => onTrackSelect(trackKey)}
-                      className={`p-2 text-xs rounded transition-all ${
-                        currentTrack === trackKey 
-                          ? 'bg-pink-500 text-white' 
-                          : 'bg-white/10 text-pink-200 hover:bg-white/20'
-                      }`}
-                    >
-                      {trackKey.charAt(0).toUpperCase() + trackKey.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="hidden">
-                <audio
-                  ref={audioRef}
-                  src={musicTracks[currentTrack as keyof typeof musicTracks]}
-                  loop
-                  onPlay={() => console.log('Audio started playing')}
-                  onPause={() => console.log('Audio paused')}
-                  onEnded={() => console.log('Audio ended')}
-                  onError={(e) => console.error('Audio error:', e)}
-                />
+
+        {/* Current Mood Analysis */}
+        <Card className="bg-white/10 backdrop-blur-sm border-white/20 mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Heart className="h-6 w-6 text-pink-400" />
+              <span>Current Mood</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center mb-6">
+              <div className="text-8xl mb-4">{moodAnalysis.emoji}</div>
+              <h2 className={`text-3xl font-bold mb-2 ${getMoodColor(moodAnalysis.current_mood)}`}>
+                {moodAnalysis.current_mood}
+              </h2>
+              <p className={`text-xl ${getEnergyColor(moodAnalysis.energy_level)}`}>
+                Energy Level: {moodAnalysis.energy_level}
+              </p>
+            </div>
+
+            {/* Recommendations */}
+            <div className="bg-white/5 rounded-lg p-4">
+              <h3 className="text-lg font-semibold mb-3 text-pink-300">Recommendations</h3>
+              <div className="space-y-2">
+                {moodAnalysis.recommendations.map((rec, index) => (
+                  <div key={index} className="flex items-center space-x-2 text-gray-200">
+                    <div className="w-2 h-2 bg-pink-400 rounded-full"></div>
+                    <span>{rec}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          )}
-        </div>
-        <p className="text-sm text-pink-300">Remember: You're doing great! 💖</p>
-        
-        {/* Add camera for mood detection if not visible */}
-        {!cameraActive && (
-          <div className="mt-4">
-            <Button
-              onClick={onStartCamera}
-              className="bg-purple-500 hover:bg-purple-600 text-white"
-            >
-              <Camera className="mr-2" size={16} />
-              Enable Mood Detection
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+
+        {/* Music Player */}
+        <Card className="bg-white/10 backdrop-blur-sm border-white/20 mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Music className="h-6 w-6 text-purple-400" />
+              <span>Mood Music</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {/* Track Selection */}
+              <div>
+                <label htmlFor="track-select" className="block text-sm font-medium text-gray-300 mb-2">
+                  Select Mood Track
+                </label>
+                <select
+                  id="track-select"
+                  value={currentTrack}
+                  onChange={(e) => onTrackSelect(e.target.value)}
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                >
+                  {musicTracks.map((track) => (
+                    <option key={track.key} value={track.key}>
+                      {track.icon} {track.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Audio Controls */}
+              <div className="flex items-center justify-center space-x-4">
+                <Button
+                  onClick={onToggleMusic}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-full"
+                >
+                  {isPlayingMusic ? (
+                    <>
+                      <Pause className="h-5 w-5 mr-2" />
+                      Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-5 w-5 mr-2" />
+                      Play
+                    </>
+                  )}
+                </Button>
+
+                {isDemoMode && (
+                  <div className="text-sm text-purple-300 bg-purple-500/20 px-3 py-1 rounded-full">
+                    Demo Mode
+                  </div>
+                )}
+              </div>
+
+              {/* Audio Element with Captions */}
+              {audioRef.current && (
+                <div className="mt-4">
+                  <audio
+                    ref={audioRef}
+                    controls
+                    className="w-full"
+                    aria-label="Mood music player"
+                  >
+                    <track kind="captions" src="" label="English" />
+                    Your browser does not support the audio element.
+                  </audio>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Camera Integration */}
+        <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Camera className="h-6 w-6 text-indigo-400" />
+              <span>Mood Camera</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center">
+              {cameraActive ? (
+                <div className="bg-green-500/20 border border-green-400/30 rounded-lg p-4">
+                  <div className="text-green-400 text-sm mb-2">Camera Active</div>
+                  <p className="text-gray-300 text-sm">
+                    Camera is currently analyzing your mood and expressions
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-gray-300">
+                    Enable your camera to get real-time mood analysis and personalized recommendations
+                  </p>
+                  <Button
+                    onClick={onStartCamera}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg"
+                  >
+                    <Camera className="h-5 w-5 mr-2" />
+                    Start Camera Analysis
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 };
 

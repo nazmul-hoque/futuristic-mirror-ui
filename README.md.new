@@ -1,0 +1,72 @@
+# MindSpace Mirror - Futuristic Mirror UI
+
+A futuristic smart mirror UI implementation with reactive widgets, camera integration, and Socket.IO connectivity.
+
+## Features
+
+- Multiple interactive widgets (calendar, weather, mood tracker, outfit analysis)
+- Camera integration for outfit analysis
+- Automated widget cycling with pause on user activity
+- Socket.IO connectivity for real-time updates (with fallback mode)
+- Ambient music player
+- Modern, sleek UI design
+
+## Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+## Running the Application
+
+### Option 1: Run Client Only (with fallback mode)
+
+```bash
+npm start
+```
+
+This will start the React application on [http://localhost:3000](http://localhost:3000).
+The application will automatically enter fallback mode if it cannot connect to a Socket.IO server.
+
+### Option 2: Run Client and Socket.IO Server Together
+
+```bash
+npm run dev:all
+```
+
+This will start both:
+- React application on [http://localhost:3000](http://localhost:3000)
+- Socket.IO server on [http://localhost:3002](http://localhost:3002)
+
+### Run Server Only
+
+```bash
+npm run server
+```
+
+Starts just the Socket.IO server on port 3002.
+
+## Socket.IO Integration
+
+The application attempts to connect to a Socket.IO server at `http://localhost:3002` by default. It supports three modes:
+
+- **Connected**: Successfully connected to the Socket.IO server
+- **Fallback Mode**: Unable to connect to server, but can still function with simulated events
+- **Disconnected**: Connection was established but was lost
+
+## Application Structure
+
+- `src/pages/FuturisticMirrorUI.tsx` - Main UI component with widget logic
+- `src/services/socket.ts` - Socket.IO service with fallback mechanism
+- `server.js` - Simple Socket.IO server implementation
+
+## Development
+
+This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app) and uses:
+- TypeScript
+- Tailwind CSS
+- Socket.IO
+- React 19

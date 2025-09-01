@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Microphone Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .recording {
+            background: #f44336;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Microphone Access Test</h1>
+    <button id="testBtn">Test Microphone Access</button>
+    <button id="recordBtn" disabled>Start Recording</button>
+    <button id="stopBtn" disabled>Stop Recording</button>
+    <div id="status" class="status">Click "Test Microphone Access" to begin</div>
+    <audio id="playback" controls style="display: none;"></audio>
+
+    <script>
+        let mediaRecorder;
+        let recordedChunks = [];
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const status = document.getElementById('status');
+            
+            try {
+                status.textContent = 'Requesting microphone access...';
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                status.textContent = '✅ Microphone access granted!';
+                status.style.background = 'rgba(76, 175, 80, 0.3)';
+                
+                document.getElementById('recordBtn').disabled = false;
+                
+                // Setup MediaRecorder
+                mediaRecorder = new MediaRecorder(stream);
+                recordedChunks = [];
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const audio = document.getElementById('playback');
+                    audio.src = url;
+                    audio.style.display = 'block';
+                    status.textContent = '✅ Recording saved! You can play it back above.';
+                };
+                
+            } catch (error) {
+                console.error('Error accessing microphone:', error);
+                status.textContent = `❌ Error: ${error.message}`;
+                status.style.background = 'rgba(244, 67, 54, 0.3)';
+            }
+        });
+
+        document.getElementById('recordBtn').addEventListener('click', () => {
+            const status = document.getElementById('status');
+            const recordBtn = document.getElementById('recordBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            recordedChunks = [];
+            mediaRecorder.start();
+            
+            status.textContent = '🔴 Recording... Click "Stop Recording" when done.';
+            status.style.background = 'rgba(244, 67, 54, 0.3)';
+            
+            recordBtn.disabled = true;
+            recordBtn.classList.add('recording');
+            stopBtn.disabled = false;
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', () => {
+            const status = document.getElementById('status');
+            const recordBtn = document.getElementById('recordBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            mediaRecorder.stop();
+            
+            status.textContent = '⏹️ Processing recording...';
+            status.style.background = 'rgba(255, 193, 7, 0.3)';
+            
+            recordBtn.disabled = false;
+            recordBtn.classList.remove('recording');
+            stopBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+// Central export file for all widget components
+export { default as WelcomeWidget } from './WelcomeWidget';
+export { default as CalendarWidget } from './CalendarWidget';
+export { default as WeatherWidget } from './WeatherWidget';
+export { default as MoodWidget } from './MoodWidget';
+export { default as ClockWidget } from './ClockWidget';
+export { default as QuotesWidget } from './QuotesWidget';
+export { default as VoiceNotesWidget } from './VoiceNotesWidget';
+export { default as OutfitPreviewWidget } from './OutfitPreviewWidget';
+export { default as TransportationWidget } from './TransportationWidget';
+export { default as PrayerTimesWidget } from './PrayerTimesWidget';
+export { default as WasteCollectionWidget } from './WasteCollectionWidget';
+export { default as SecurityCameraWidget } from './SecurityCameraWidget';

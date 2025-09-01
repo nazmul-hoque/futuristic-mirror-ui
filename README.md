@@ -1,23 +1,55 @@
-# Getting Started with Create React App
+# MindSpace Mirror```bash
+npm install
+```
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Running the Application
 
-## Available Scripts
+### Option 1: Run Client Only (with fallback mode)
 
-In the project directory, you can run:
+```bash
+npm start
+```
 
-### `npm start`
+This will start the React application on [http://localhost:3000](http://localhost:3000).
+The application will automatically enter fallback mode if it cannot connect to a Socket.IO server.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+### Option 2: Run Client and Socket.IO Server Together
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+npm run dev:all
+```
 
-### `npm test`
+This will start both:
+- React application on [http://localhost:3000](http://localhost:3000)
+- Socket.IO server on [http://localhost:3002](http://localhost:3002)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Run Server Only
+
+```bash
+npm run server
+```
+
+Starts just the Socket.IO server on port 3002.ror UI
+
+A futuristic smart mirror UI implementation with reactive widgets, camera integration, and Socket.IO connectivity.
+
+## Features
+
+- Multiple interactive widgets (calendar, weather, mood tracker, outfit analysis)
+- Camera integration for outfit analysis
+- Automated widget cycling with pause on user activity
+- Socket.IO connectivity for real-time updates (with fallback mode)
+- Ambient music player
+- Modern, sleek UI design
+
+## Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+npm install
+```
 
 ### `npm run build`
 
